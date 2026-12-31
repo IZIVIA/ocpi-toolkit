@@ -53,6 +53,21 @@ class TariffCpoClient(
         ).parseResultOrNull() ?: TariffPartial()
     }
 
+    override suspend fun patchTariff(
+        countryCode: String,
+        partyId: String,
+        tariffId: String,
+        tariff: TariffPartial,
+    ): TariffPartial? = with(buildTransport()) {
+        send(
+            HttpRequest(
+                method = HttpMethod.PATCH,
+                path = pathOf(countryCode, partyId, tariffId),
+                body = mapper.serializeObject(tariff),
+            ),
+        ).parseResultOrNull()
+    }
+
     override suspend fun deleteTariff(
         countryCode: String,
         partyId: String,

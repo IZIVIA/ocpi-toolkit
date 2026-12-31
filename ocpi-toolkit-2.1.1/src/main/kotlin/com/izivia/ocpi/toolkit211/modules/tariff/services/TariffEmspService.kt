@@ -25,6 +25,15 @@ open class TariffEmspService(
         repository.putTariff(countryCode = countryCode, partyId = partyId, tariffId = tariffId, tariff = tariff)
             .toPartial()
 
+    override suspend fun patchTariff(
+        countryCode: String,
+        partyId: String,
+        tariffId: String,
+        tariff: TariffPartial,
+    ): TariffPartial? =
+        repository.patchTariff(countryCode = countryCode, partyId = partyId, tariffId = tariffId, tariff = tariff)
+            ?.toPartial()
+
     override suspend fun deleteTariff(
         countryCode: String,
         partyId: String,
