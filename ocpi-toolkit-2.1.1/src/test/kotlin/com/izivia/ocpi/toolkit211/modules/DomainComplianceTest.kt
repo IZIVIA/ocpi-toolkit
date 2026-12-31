@@ -58,6 +58,7 @@ class DomainComplianceTest : TestWithSerializerProviders {
         )
 
         val reserveNow = ReserveNow(
+            responseUrl = "https://emsp.example.com/commands/callback/42",
             token = Token(
                 uid = "uid",
                 type = TokenType.RFID,
@@ -75,6 +76,7 @@ class DomainComplianceTest : TestWithSerializerProviders {
         expectThat(serializer.serializeObject(reserveNow)).isJsonEqualTo(
             """
             {
+              "response_url": "https://emsp.example.com/commands/callback/42",
               "token": {
                 "uid": "uid",
                 "type": "RFID",

@@ -44,6 +44,24 @@ open class TariffEmspValidator(
             .validate()
     }
 
+    override suspend fun patchTariff(
+        countryCode: String,
+        partyId: String,
+        tariffId: String,
+        tariff: TariffPartial,
+    ): TariffPartial? {
+        validate {
+            validateLength("countryCode", countryCode, 2)
+            validateLength("partyId", partyId, 3)
+            validateLength("tariffId", tariffId, 36)
+            tariff.id?.let { validateSame("tariffId", tariffId, it) }
+            tariff.validate()
+        }
+
+        return service.patchTariff(countryCode = countryCode, partyId = partyId, tariffId = tariffId, tariff = tariff)
+            ?.validate()
+    }
+
     override suspend fun deleteTariff(
         countryCode: String,
         partyId: String,

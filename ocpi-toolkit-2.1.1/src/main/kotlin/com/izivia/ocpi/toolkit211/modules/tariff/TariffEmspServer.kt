@@ -5,6 +5,7 @@ import com.izivia.ocpi.toolkit.transport.domain.HttpMethod
 import com.izivia.ocpi.toolkit.transport.domain.VariablePathSegment
 import com.izivia.ocpi.toolkit211.common.*
 import com.izivia.ocpi.toolkit211.modules.tariff.domain.Tariff
+import com.izivia.ocpi.toolkit211.modules.tariff.domain.TariffPartial
 import com.izivia.ocpi.toolkit211.modules.versions.domain.ModuleID
 import com.izivia.ocpi.toolkit211.modules.versions.domain.VersionNumber
 import com.izivia.ocpi.toolkit211.modules.versions.repositories.MutableVersionsRepository
@@ -56,6 +57,24 @@ class TariffEmspServer(
                     partyId = req.pathParam("partyId"),
                     tariffId = req.pathParam("tariffId"),
                     tariff = mapper.deserializeObject<Tariff>(req.body),
+                )
+            }
+        }
+
+        transportServer.handle(
+            method = HttpMethod.PATCH,
+            path = basePathSegments + listOf(
+                VariablePathSegment("countryCode"),
+                VariablePathSegment("partyId"),
+                VariablePathSegment("tariffId"),
+            ),
+        ) { req ->
+            req.respondObject(timeProvider.now()) {
+                service.patchTariff(
+                    countryCode = req.pathParam("countryCode"),
+                    partyId = req.pathParam("partyId"),
+                    tariffId = req.pathParam("tariffId"),
+                    tariff = mapper.deserializeObject<TariffPartial>(req.body),
                 )
             }
         }
