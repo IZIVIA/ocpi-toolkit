@@ -5,6 +5,7 @@ import com.izivia.ocpi.toolkit.transport.domain.HttpMethod
 import com.izivia.ocpi.toolkit.transport.domain.HttpRequest
 import com.izivia.ocpi.toolkit211.common.CiString
 import com.izivia.ocpi.toolkit211.common.TransportClientBuilder
+import com.izivia.ocpi.toolkit211.common.URL
 import com.izivia.ocpi.toolkit211.common.parseResult
 import com.izivia.ocpi.toolkit211.modules.commands.domain.*
 import com.izivia.ocpi.toolkit211.modules.tokens.domain.Token
@@ -28,6 +29,7 @@ class CommandEmspClient(
         )
 
     suspend fun postStartSession(
+        responseUrl: URL,
         token: Token,
         locationId: CiString,
         evseUid: CiString?,
@@ -39,6 +41,7 @@ class CommandEmspClient(
                 path = "/START_SESSION",
                 body = mapper.serializeObject(
                     StartSession(
+                        responseUrl = responseUrl,
                         token = token,
                         locationId = locationId,
                         evseUid = evseUid,
@@ -50,18 +53,20 @@ class CommandEmspClient(
     }
 
     suspend fun postStopSession(
+        responseUrl: URL,
         sessionId: CiString,
     ): CommandResponse = with(buildTransport()) {
         send(
             HttpRequest(
                 method = HttpMethod.POST,
                 path = "/STOP_SESSION",
-                body = mapper.serializeObject(StopSession(sessionId = sessionId)),
+                body = mapper.serializeObject(StopSession(responseUrl = responseUrl, sessionId = sessionId)),
             ),
         ).parseResult()
     }
 
     suspend fun postReserveNow(
+        responseUrl: URL,
         token: Token,
         expiryDate: Instant,
         reservationId: Int,
@@ -74,6 +79,7 @@ class CommandEmspClient(
                 path = "/RESERVE_NOW",
                 body = mapper.serializeObject(
                     ReserveNow(
+                        responseUrl = responseUrl,
                         token = token,
                         expiryDate = expiryDate,
                         reservationId = reservationId,
@@ -86,6 +92,7 @@ class CommandEmspClient(
     }
 
     suspend fun postUnlockConnector(
+        responseUrl: URL,
         locationId: CiString,
         evseUid: CiString,
         connectorId: CiString,
@@ -96,6 +103,7 @@ class CommandEmspClient(
                 path = "/UNLOCK_CONNECTOR",
                 body = mapper.serializeObject(
                     UnlockConnector(
+                        responseUrl = responseUrl,
                         locationId = locationId,
                         evseUid = evseUid,
                         connectorId = connectorId,

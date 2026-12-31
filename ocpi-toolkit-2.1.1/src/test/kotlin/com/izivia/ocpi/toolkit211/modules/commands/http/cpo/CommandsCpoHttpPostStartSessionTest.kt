@@ -58,6 +58,7 @@ class CommandsCpoHttpPostStartSessionTest : TestWithSerializerProviders {
                 "/commands/START_SESSION",
                 body = mapper.serializeObject(
                     StartSession(
+                        responseUrl = "https://emsp.example.com/commands/callback/42",
                         token = token,
                         locationId = "LOC1",
                         evseUid = null,
