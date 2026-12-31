@@ -54,6 +54,7 @@ open class TariffEmspValidator(
             validateLength("countryCode", countryCode, 2)
             validateLength("partyId", partyId, 3)
             validateLength("tariffId", tariffId, 36)
+            tariff.id?.let { validateSame("tariffId", tariffId, it) }
             tariff.validate()
         }
 

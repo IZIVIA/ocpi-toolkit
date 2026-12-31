@@ -25,13 +25,16 @@ import com.izivia.ocpi.toolkit211.samples.common.Http4kTransportServer
 import com.izivia.ocpi.toolkit211.serialization.OcpiSerializer
 import com.izivia.ocpi.toolkit211.serialization.mapper
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
 import strikt.api.expectThat
+import strikt.assertions.contains
 import strikt.assertions.isEqualTo
+import strikt.assertions.isNotNull
 import strikt.assertions.isNull
 import java.math.BigDecimal
 import java.time.Instant
@@ -93,6 +96,22 @@ class TariffEmspHttpPatchTariffTest : TestWithSerializerProviders {
         )
 
         expectThat(response.status).isEqualTo(HttpStatus.NOT_FOUND)
+    }
+
+    @ParameterizedTest
+    @MethodSource("getAvailableOcpiSerializers")
+    fun `should reject a PATCH whose id is not the one of the path`(serializer: OcpiSerializer) {
+        mapper = serializer
+        val repository = mockk<TariffEmspRepository> {
+            coEvery { patchTariff(any(), any(), any(), any()) } returns patchedTariff
+        }
+
+        val response = repository.buildTransport().sendBlocking(
+            buildHttpRequest(HttpMethod.PATCH, "/tariffs/NL/TNM/12", """{"id": "13", "currency": "EUR"}"""),
+        )
+
+        expectThat(response.body).isNotNull().contains("\"status_code\":2001")
+        coVerify(exactly = 0) { repository.patchTariff(any(), any(), any(), any()) }
     }
 
     @ParameterizedTest
