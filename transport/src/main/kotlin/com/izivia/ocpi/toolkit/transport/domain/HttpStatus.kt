@@ -1,5 +1,9 @@
 package com.izivia.ocpi.toolkit.transport.domain
 
+import org.apache.logging.log4j.LogManager
+
+private val logger = LogManager.getLogger(HttpStatus::class.java)
+
 enum class HttpStatus(val code: Int, val label: String) {
     // 1xx: Informational
     CONTINUE(100, "Continue"),
@@ -73,6 +77,26 @@ enum class HttpStatus(val code: Int, val label: String) {
     NETWORK_AUTHENTICATION_REQUIRED(511, "Network Authentication Required"),
 }
 
-fun parseHttpStatus(code: Int) = HttpStatus
-    .values().firstOrNull { it.code == code }
-    ?: throw EnumConstantNotPresentException(HttpStatus::class.java, code.toString())
+/**
+ * Converts the status code of an HTTP response to an [HttpStatus]. Never throws, whatever the code.
+ *
+ * A code missing from [HttpStatus] falls back to a known one, as described by
+ * [RFC 9110 section 15](https://www.rfc-editor.org/rfc/rfc9110.html#section-15):
+ * - between 100 and 599, to the x00 code of its class: 299 gives [HttpStatus.OK], 418 gives [HttpStatus.BAD_REQUEST]
+ * and 520 gives [HttpStatus.INTERNAL_SERVER_ERROR]
+ * - outside this range, to [HttpStatus.INTERNAL_SERVER_ERROR]
+ *
+ * The returned status does not carry the original code, so it is logged as a warning when a fallback is used.
+ */
+fun parseHttpStatus(code: Int): HttpStatus =
+    findHttpStatus(code) ?: fallbackHttpStatus(code).also { fallback ->
+        logger.warn("unknown HTTP status code {}, handled as {} ({})", code, fallback.code, fallback.name)
+    }
+
+private fun findHttpStatus(code: Int): HttpStatus? = HttpStatus.values().firstOrNull { it.code == code }
+
+private fun fallbackHttpStatus(code: Int): HttpStatus =
+    when (code) {
+        in 100..599 -> findHttpStatus(code / 100 * 100)
+        else -> null
+    } ?: HttpStatus.INTERNAL_SERVER_ERROR
