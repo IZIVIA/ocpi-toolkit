@@ -97,6 +97,8 @@ CredentialsServer(
 
 Now, any partner with a valid `TOKEN_A` (that you gave them out-of-band) can perform the handshake against your server.
 
+During the handshake, the toolkit stores what the partner sent (versions URL, roles, token) through your `PartnerRepository`. The versions URL is saved with `savePartnerUrl`, on registration (`POST`) and on update (`PUT`), so the `partnerId` must be a stable identifier: do not use the URL itself.
+
 #### As a Sender (Client)
 
 If you want to register with another platform (e.g. you are an eMSP connecting to a CPO):
