@@ -54,6 +54,12 @@ open class CredentialsServerService(
                 "Invalid token - should be either a TokenA or a ServerToken",
             )
 
+        // Save the versions url of partner, because it's the one that we will use to retrieve its versions
+        partnerRepository.savePartnerUrl(
+            partnerId = partnerId,
+            partnerUrl = credentials.url,
+        )
+
         // Save credentials roles of partner
         partnerRepository.saveCredentialsRoles(
             partnerId = partnerId,
@@ -94,6 +100,12 @@ open class CredentialsServerService(
         val partnerId = partnerRepository.getPartnerIdByCredentialsServerToken(token)
             // Reached by a client that authenticates with its CREDENTIALS_TOKEN_A: it is not registered yet.
             ?: throw OcpiClientMethodNotAllowedException()
+
+        // Save the versions url of partner, because it's the one that we will use to retrieve its versions
+        partnerRepository.savePartnerUrl(
+            partnerId = partnerId,
+            partnerUrl = credentials.url,
+        )
 
         // Save credentials roles of partner
         partnerRepository.saveCredentialsRoles(

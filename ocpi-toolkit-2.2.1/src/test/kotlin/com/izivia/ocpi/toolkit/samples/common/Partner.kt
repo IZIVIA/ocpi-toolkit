@@ -12,4 +12,6 @@ data class Partner(
     val tokenA: String? = null,
     val clientToken: String? = null,
     val serverToken: String? = null,
+    /** Must stay the same when the url changes. The initial url is only a convenient default value. */
+    val partnerId: String? = url,
 )
