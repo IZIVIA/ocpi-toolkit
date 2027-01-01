@@ -113,16 +113,16 @@ interface PartnerRepository {
     suspend fun getVersion(partnerId: String): Version?
 
     /**
-     * This is the first function to be called on registration. So that later on we can use partner url as an
-     * identifier for a given partner.
+     * Used to save the /versions url given by a partner in its credentials, when it registers (POST) or updates its
+     * credentials (PUT). It replaces the url previously saved for this partner, if any.
      *
-     * It searches for a partner with the given token A and saves the corresponding partnerUrl
+     * It is the url that [getPartnerUrl] must return afterwards. The partner id must not change when the url does.
      *
-     * @param tokenA
-     * @param partnerUrl the partner, identified by its /versions url
-     * @return the partnerUrl if a partner was found for given token A and the update was a success, null otherwise
+     * @param partnerId, identifies uniquely the partner
+     * @param partnerUrl the /versions url of the partner
+     * @return the updated partner url
      */
-    suspend fun savePartnerUrlForTokenA(tokenA: String, partnerUrl: String): String?
+    suspend fun savePartnerUrl(partnerId: String, partnerUrl: String): String
 
     /**
      * Used to save credentials roles given by a partner during registration.

@@ -28,7 +28,7 @@ fun main() {
     // Add token A associated with the sender
     val receiverVersionsRepository = InMemoryVersionsRepository()
     val receiverPlatformRepository = PartnerCacheRepository()
-    receiverPlatformRepository.partners.add(Partner(tokenA = tokenA))
+    receiverPlatformRepository.partners.add(Partner(partnerId = "sender", tokenA = tokenA))
 
     val receiverServer = Http4kTransportServer(
         baseUrl = receiverUrl,
