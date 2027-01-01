@@ -690,4 +690,46 @@ class CredentialsIntegrationTests : BaseServerIntegrationTest(), TestWithSeriali
             }
         }
     }
+
+    @ParameterizedTest
+    @MethodSource("getAvailableOcpiSerializers")
+    fun `should store the url of the sender on registration then replace it on update`(
+        serializer: OcpiSerializer,
+    ) = runBlocking<Unit> {
+        mapper = serializer
+        val receiverServer = setupReceiver()
+        val senderServer = setupSender()
+
+        // The receiver does not know the url of the sender before its registration
+        val tokenA = UUID.randomUUID().toString()
+        receiverServer.partnerCollection.insertOne(Partner(partnerId = "sender", tokenA = tokenA))
+        senderServer.partnerCollection.insertOne(Partner(url = receiverServer.versionsEndpoint, tokenA = tokenA))
+
+        receiverServer.transport.start()
+        senderServer.transport.start()
+
+        val receiverVersionsClient = VersionsClient(
+            transportClientBuilder = Http4kTransportClientBuilder(receiverServer.partnerProvider),
+            partnerId = "sender",
+            partnerRepository = receiverServer.partnerRepository,
+        )
+
+        setupCredentialsSenderClient(
+            senderServerSetupResult = senderServer,
+            receiverServerSetupResult = receiverServer,
+        ).register()
+
+        expectThat(receiverServer.partnerRepository.getPartnerUrl("sender")).isEqualTo(senderServer.versionsEndpoint)
+        expectThat(receiverVersionsClient.getVersions()).isNotEmpty()
+
+        // Same server, reached through another url
+        val newVersionsEndpoint = senderServer.versionsEndpoint.replace("localhost", "127.0.0.1")
+        setupCredentialsSenderClient(
+            senderServerSetupResult = senderServer.copy(versionsEndpoint = newVersionsEndpoint),
+            receiverServerSetupResult = receiverServer,
+        ).update()
+
+        expectThat(receiverServer.partnerRepository.getPartnerUrl("sender")).isEqualTo(newVersionsEndpoint)
+        expectThat(receiverVersionsClient.getVersions()).isNotEmpty()
+    }
 }
