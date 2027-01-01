@@ -2,6 +2,20 @@ plugins {
     `public-lib`
 }
 
+dependencies {
+    testImplementation("org.junit.jupiter:junit-jupiter:${Versions.junit}")
+    testImplementation("io.strikt:strikt-core:${Versions.strikt}")
+    testImplementation("org.apache.logging.log4j:log4j-core:${Versions.log4j}")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:${Versions.junitPlatformLauncher}")
+}
+
+tasks.test {
+    useJUnitPlatform()
+    testLogging {
+        events("passed", "skipped", "failed")
+    }
+}
+
 java {
     withJavadocJar()
     withSourcesJar()
