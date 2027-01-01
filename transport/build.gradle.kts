@@ -3,6 +3,8 @@ plugins {
 }
 
 dependencies {
+    implementation("org.apache.logging.log4j:log4j-api:${Versions.log4j}")
+
     testImplementation("org.junit.jupiter:junit-jupiter:${Versions.junit}")
     testImplementation("io.strikt:strikt-core:${Versions.strikt}")
     testImplementation("org.apache.logging.log4j:log4j-core:${Versions.log4j}")
